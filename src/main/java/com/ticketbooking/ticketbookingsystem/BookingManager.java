@@ -35,6 +35,10 @@ public class BookingManager {
         String transactionId =
                 paymentGateway.processPayment(totalAmount);
 
+        if (transactionId == null || transactionId.isBlank()) {
+            return new BookingResult(false, null);
+        }
+        
         eventRepository.saveBooking(request);
 
         notificationService.sendConfirmation(request, transactionId);
