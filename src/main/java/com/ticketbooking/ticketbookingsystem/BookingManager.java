@@ -1,0 +1,44 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.ticketbooking.ticketbookingsystem;
+
+/**
+ *
+ * @author User
+ */
+public class BookingManager {
+  
+    private IPaymentGateway paymentGateway;
+    private INotificationService notificationService;
+    private IEventRepository eventRepository;
+
+    public BookingManager(IPaymentGateway paymentGateway, INotificationService notificationService, IEventRepository eventRepository) {
+
+        this.paymentGateway = paymentGateway;
+        this.notificationService = notificationService;
+        this.eventRepository = eventRepository;
+    } 
+    public BookingResult book(BookingRequest request) {
+
+        if (request == null || !request.isValid()) {
+            return new BookingResult(false, null);
+        }
+
+        if (eventRepository.isSoldOut(request.getEventId())) {
+            return new BookingResult(false, null);
+        }
+
+        int totalAmount = request.calculateTotalAmountInCents();
+
+        String transactionId =
+                paymentGateway.processPayment(totalAmount);
+
+        eventRepository.saveBooking(request);
+
+        notificationService.sendConfirmation(request, transactionId);
+
+        return new BookingResult(true, transactionId);
+        }
+}
