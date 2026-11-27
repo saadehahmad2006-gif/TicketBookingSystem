@@ -9,6 +9,14 @@ package com.ticketbooking.ticketbookingsystem;
  * @author User
  */
 public interface IPaymentGateway {
+    
+    /**
+     * Processes a payment using the specified amount.
+     *
+     * @param amountInCents the payment amount in cents
+     * @return a nonblank transaction ID if payment succeeds
+     * @throws RuntimeException if payment fails
+     */
     String processPayment(int amountInCents);
     
 }
