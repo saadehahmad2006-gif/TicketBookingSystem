@@ -10,9 +10,9 @@ package com.ticketbooking.ticketbookingsystem;
  */
 public class BookingManager {
   
-    private IPaymentGateway paymentGateway;
-    private INotificationService notificationService;
-    private IEventRepository eventRepository;
+    private final IPaymentGateway paymentGateway;
+    private final INotificationService notificationService;
+    private final IEventRepository eventRepository;
 
     public BookingManager(IPaymentGateway paymentGateway, INotificationService notificationService, IEventRepository eventRepository) {
 

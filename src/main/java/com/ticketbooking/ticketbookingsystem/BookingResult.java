@@ -2,8 +2,8 @@ package com.ticketbooking.ticketbookingsystem;
 
 public class BookingResult {
 
-    private boolean successful;
-    private String transactionId;
+    private final boolean successful;
+    private final String transactionId;
 
     public BookingResult(boolean successful, String transactionId) {
         this.successful = successful;
