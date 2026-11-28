@@ -14,25 +14,34 @@ import org.junit.jupiter.params.ParameterizedTest;
 
 import org.junit.jupiter.params.provider.CsvSource;
 
+import org.junit.jupiter.api.BeforeEach;
+
 public class BookingManagerTest {
+    private IPaymentGateway paymentGateway;
+    private INotificationService notificationService;
+    private IEventRepository eventRepository;
+    private BookingManager manager;
+
+    @BeforeEach
+    void setUp() {
+        paymentGateway = mock(IPaymentGateway.class);
+        notificationService = mock(INotificationService.class);
+        eventRepository = mock(IEventRepository.class);
+
+        manager = new BookingManager(
+                paymentGateway,
+                notificationService,
+                eventRepository
+        );
+    }
     @Test
     void successfulBookingShouldReturnTransactionId() {
-
-        IPaymentGateway paymentGateway = mock(IPaymentGateway.class);
-        INotificationService notificationService = mock(INotificationService.class);
-        IEventRepository eventRepository = mock(IEventRepository.class);
         
         BookingRequest request =
             new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
         when(paymentGateway.processPayment(5000)).thenReturn("TXN-123");
-
-        BookingManager manager = new BookingManager(
-            paymentGateway,
-            notificationService,
-            eventRepository
-        );
 
         BookingResult result = manager.book(request);
 
@@ -47,21 +56,13 @@ public class BookingManagerTest {
     @Test
     void blankTransactionIdShouldNotCompleteBooking() {
 
-        IPaymentGateway paymentGateway = mock(IPaymentGateway.class);
-        INotificationService notificationService = mock(INotificationService.class);
-        IEventRepository eventRepository = mock(IEventRepository.class);
-
         BookingRequest request =
                 new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
         when(paymentGateway.processPayment(5000)).thenReturn("");
 
-        BookingManager manager = new BookingManager(
-                paymentGateway,
-                notificationService,
-                eventRepository
-        );
+  
 
         BookingResult result = manager.book(request);
 
@@ -97,18 +98,8 @@ public class BookingManagerTest {
             int quantity,
             int price) {
 
-        IPaymentGateway paymentGateway = mock(IPaymentGateway.class);
-        INotificationService notificationService = mock(INotificationService.class);
-        IEventRepository eventRepository = mock(IEventRepository.class);
-
         BookingRequest request =
                 new BookingRequest(customerId, eventId, quantity, price);
-
-        BookingManager manager = new BookingManager(
-                paymentGateway,
-                notificationService,
-                eventRepository
-        );
 
         BookingResult result = manager.book(request);
 
@@ -124,20 +115,10 @@ public class BookingManagerTest {
     @Test
     void soldOutEventShouldNotCompleteBooking() {
 
-        IPaymentGateway paymentGateway = mock(IPaymentGateway.class);
-        INotificationService notificationService = mock(INotificationService.class);
-        IEventRepository eventRepository = mock(IEventRepository.class);
-
         BookingRequest request =
                 new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(true);
-
-        BookingManager manager = new BookingManager(
-                paymentGateway,
-                notificationService,
-                eventRepository
-        );
 
         BookingResult result = manager.book(request);
 
@@ -153,10 +134,6 @@ public class BookingManagerTest {
     @Test
     void failedPaymentShouldNotSaveBookingOrSendConfirmation() {
 
-        IPaymentGateway paymentGateway = mock(IPaymentGateway.class);
-        INotificationService notificationService = mock(INotificationService.class);
-        IEventRepository eventRepository = mock(IEventRepository.class);
-
         BookingRequest request =
                 new BookingRequest("C101", "E201", 2, 2500);
 
@@ -164,12 +141,6 @@ public class BookingManagerTest {
 
         when(paymentGateway.processPayment(5000))
                 .thenThrow(new RuntimeException("Payment failed"));
-
-        BookingManager manager = new BookingManager(
-                paymentGateway,
-                notificationService,
-                eventRepository
-        );
 
         assertThrows(RuntimeException.class, () -> manager.book(request));
 
