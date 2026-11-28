@@ -75,6 +75,24 @@ public class BookingManagerTest {
                 .sendConfirmation(any(), any());
     }
     
+    @Test
+    void nullTransactionIdShouldNotCompleteBooking() {
+        BookingRequest request =
+                new BookingRequest("C101", "E201", 2, 2500);
+
+        when(eventRepository.isSoldOut("E201")).thenReturn(false);
+        when(paymentGateway.processPayment(5000)).thenReturn(null);
+
+        BookingResult result = manager.book(request);
+
+        assertFalse(result.isSuccessful());
+        assertNull(result.getTransactionId());
+
+        verify(eventRepository).isSoldOut("E201");
+        verify(paymentGateway).processPayment(5000);
+        verify(eventRepository, never()).saveBooking(any());
+        verifyNoInteractions(notificationService);
+    }
     
     @ParameterizedTest
     @CsvSource(
@@ -104,6 +122,20 @@ public class BookingManagerTest {
         BookingResult result = manager.book(request);
 
         assertFalse(result.isSuccessful());
+
+        verifyNoInteractions(
+                paymentGateway,
+                notificationService,
+                eventRepository
+        );
+    }
+    
+    @Test
+    void nullRequestShouldBeRejectedWithoutUsingDependencies() {
+        BookingResult result = manager.book(null);
+
+        assertFalse(result.isSuccessful());
+        assertNull(result.getTransactionId());
 
         verifyNoInteractions(
                 paymentGateway,
