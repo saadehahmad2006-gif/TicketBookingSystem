@@ -1,168 +1,120 @@
-## **Ticket** **Booking** **System**
+### **Ticket Booking System**
 
+## 
 
+**This repository contains the Ticket Booking System project developed for the Software Testing course.**
 
+**The project demonstrates Test-Driven Development (TDD), Dependency Injection, unit testing, and the use of JUnit 5 and Mockito.**
 
+## 
 
-##### **Project description**
+#### **Quick start**
 
+#### **Requirements**
 
+## 
 
-A simple ticket booking system developed by java as part of the software testing course.
+**- Java 17 or later**
 
+**- Maven 3.9 or later (Maven Wrapper is included)**
 
+**- Git**
 
-The system allows customers to book tickets for events, and the system check event availability, process payments, save bookings, and send booking confirmations.
+## 
 
+**Check your installation:**
 
+## 
 
+**java -version**
 
+**git --version**
 
+## 
 
+## 
 
-##### **Technologies used**
+**Run all tests using Maven Wrapper:**
 
+## 
 
+**Windows:**
 
-Java.
+**mvnw.cmd clean test**
 
+## 
 
+**Linux / macOS:**
 
-JUnit 5.
+**./mvnw clean test**
 
+## 
 
+## 
 
-Mockito.
+#### **Where to work**
 
+## 
 
+**- Production code: src/main/java/com/ticketbooking/ticketbookingsystem/**
 
-Maven.
+**- Test code: src/test/java/com/ticketbooking/ticketbookingsystem/**
 
+**- Build configuration: pom.xml**
 
+**- Maven Wrapper configuration: .mvn/wrapper/**
 
-Git and GitHub.
+## 
 
+##### **Main classes and interfaces**
 
+## 
 
+**- BookingRequest: Represents a booking request and validates its data.**
 
+**- BookingManager: Handles the booking process.**
 
+**- BookingResult: Represents the result of a booking.**
 
+**- IPaymentGateway: Interface for payment processing.**
 
-##### **Structure of project**
+**- INotificationService: Interface for sending booking confirmations.**
 
+**- IEventRepository: Interface for checking event availability and saving bookings.**
 
+## 
 
-Classes and interfaces :
+#### **Suggested workflow**
 
+## 
 
+**1. Review the project requirements.**
 
-1. BookingRequest.
+**2. Write tests before implementing new behavior (TDD).**
 
+**3. Use Mockito to isolate dependencies during unit testing.**
 
+**4. Commit meaningful changes using Git.**
 
-2\. BookingManager.
+**5. Run all tests before pushing changes to GitHub.**
 
+**6. Keep the project documentation and submission files updated.**
 
+## 
 
-3\. BookingResult.
+#### **Important**
 
+## 
 
+**- The project uses Java 17, JUnit 5, Mockito, and Maven.**
 
-4\. IPaymentGateway.
+**- Dependencies are injected through the BookingManager constructor.**
 
+**- Tests use mock objects instead of real external services.**
 
+**- Do not commit passwords, tokens, private data, or build output.**
 
-5\. INotificationService.
+**- AI-assisted work must be reviewed, verified, and documented as required by the project specification.**
 
-
-
-6\. IEventRepository.
-
-
-
-
-
-
-
-##### **Booking workflow**
-
-
-
-1\. Validate the booking request.
-
-
-
-2\. Check whether the event is sold out.
-
-
-
-3\. Calculate the total booking amount.
-
-
-
-4\. Process the payment.
-
-
-
-5\. Save the booking if payment succeeds.
-
-
-
-6\. Send a confirmation notification.
-
-
-
-7\. Return the booking result with the transaction ID.
-
-
-
-The booking is not completed if the request is invalid or the event is sold out or payment fails.
-
-
-
-
-
-
-
-##### **Running the Tests**
-
-
-
-Run all tests on Windows using Maven Wrapper:
-
-
-
-mvnw.cmd clean test
-
-
-
-On Linux or macOS, use:
-
-
-
-./mvnw clean test
-
-
-
-##### **Testing**
-
-
-
-Use :
-
-
-
-1. JUnit 5 for automated unit testing.
-
-
-
-2\. Mockito for mocking external dependencies.
-
-
-
-3\. Parameterized tests for validating multiple invalid booking requests.
-
-
-
-4\. Interaction verification to ensure dependencies are called correctly.
+**- All team members should make meaningful commits using their own GitHub accounts.**
 
