@@ -20,10 +20,20 @@ public class BookingManager {
             INotificationService notificationService,
             IEventRepository eventRepository) {
 
+        this(paymentGateway, notificationService, eventRepository,
+                new DiscountCalculator());
+    }
+
+    public BookingManager(
+            IPaymentGateway paymentGateway,
+            INotificationService notificationService,
+            IEventRepository eventRepository,
+            DiscountCalculator discountCalculator) {
+
         this.paymentGateway = paymentGateway;
         this.notificationService = notificationService;
         this.eventRepository = eventRepository;
-        this.discountCalculator = new DiscountCalculator();
+        this.discountCalculator = discountCalculator;
     }
 
     public BookingResult book(BookingRequest request) {
@@ -48,8 +58,8 @@ public class BookingManager {
 
         int finalAmount = subtotal - discountAmount;
 
-        String transactionId =
-                paymentGateway.processPayment(finalAmount);
+        String transactionId
+                = paymentGateway.processPayment(finalAmount);
 
         if (transactionId == null || transactionId.isBlank()) {
             return new BookingResult(false, null);
