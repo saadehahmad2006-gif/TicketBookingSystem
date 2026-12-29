@@ -17,6 +17,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.BeforeEach;
 
 public class BookingManagerTest {
+
     private IPaymentGateway paymentGateway;
     private INotificationService notificationService;
     private IEventRepository eventRepository;
@@ -34,11 +35,12 @@ public class BookingManagerTest {
                 eventRepository
         );
     }
+
     @Test
     void successfulBookingShouldReturnTransactionId() {
-        
-        BookingRequest request =
-            new BookingRequest("C101", "E201", 2, 2500);
+
+        BookingRequest request
+                = new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
         when(paymentGateway.processPayment(5000)).thenReturn("TXN-123");
@@ -53,16 +55,15 @@ public class BookingManagerTest {
         verify(eventRepository).saveBooking(request);
         verify(notificationService).sendConfirmation(request, "TXN-123");
     }
+
     @Test
     void blankTransactionIdShouldNotCompleteBooking() {
 
-        BookingRequest request =
-                new BookingRequest("C101", "E201", 2, 2500);
+        BookingRequest request
+                = new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
         when(paymentGateway.processPayment(5000)).thenReturn("");
-
-  
 
         BookingResult result = manager.book(request);
 
@@ -74,11 +75,11 @@ public class BookingManagerTest {
         verify(notificationService, never())
                 .sendConfirmation(any(), any());
     }
-    
+
     @Test
     void nullTransactionIdShouldNotCompleteBooking() {
-        BookingRequest request =
-                new BookingRequest("C101", "E201", 2, 2500);
+        BookingRequest request
+                = new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
         when(paymentGateway.processPayment(5000)).thenReturn(null);
@@ -93,22 +94,22 @@ public class BookingManagerTest {
         verify(eventRepository, never()).saveBooking(any());
         verifyNoInteractions(notificationService);
     }
-    
+
     @ParameterizedTest
     @CsvSource(
-        value = {
-            "NULL,E201,2,2500",
-            "'',E201,2,2500",
-            "C101,NULL,2,2500",
-            "C101,'',2,2500",
-            "C101,E201,0,2500",
-            "C101,E201,6,2500",
-            "C101,E201,2,0",
-            "'   ',E201,2,2500",
-            "C101,'   ',2,2500",
-            "C101,E201,2,-100"
-        },
-        nullValues = "NULL"
+            value = {
+                "NULL,E201,2,2500",
+                "'',E201,2,2500",
+                "C101,NULL,2,2500",
+                "C101,'',2,2500",
+                "C101,E201,0,2500",
+                "C101,E201,6,2500",
+                "C101,E201,2,0",
+                "'   ',E201,2,2500",
+                "C101,'   ',2,2500",
+                "C101,E201,2,-100"
+            },
+            nullValues = "NULL"
     )
     void invalidRequestShouldBeRejectedWithoutUsingDependencies(
             String customerId,
@@ -116,8 +117,8 @@ public class BookingManagerTest {
             int quantity,
             int price) {
 
-        BookingRequest request =
-                new BookingRequest(customerId, eventId, quantity, price);
+        BookingRequest request
+                = new BookingRequest(customerId, eventId, quantity, price);
 
         BookingResult result = manager.book(request);
 
@@ -129,7 +130,7 @@ public class BookingManagerTest {
                 eventRepository
         );
     }
-    
+
     @Test
     void nullRequestShouldBeRejectedWithoutUsingDependencies() {
         BookingResult result = manager.book(null);
@@ -143,12 +144,12 @@ public class BookingManagerTest {
                 eventRepository
         );
     }
-    
+
     @Test
     void soldOutEventShouldNotCompleteBooking() {
 
-        BookingRequest request =
-                new BookingRequest("C101", "E201", 2, 2500);
+        BookingRequest request
+                = new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(true);
 
@@ -162,12 +163,12 @@ public class BookingManagerTest {
 
         verify(eventRepository, never()).saveBooking(any());
     }
-    
+
     @Test
     void failedPaymentShouldNotSaveBookingOrSendConfirmation() {
 
-        BookingRequest request =
-                new BookingRequest("C101", "E201", 2, 2500);
+        BookingRequest request
+                = new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
 
@@ -182,5 +183,30 @@ public class BookingManagerTest {
         verify(eventRepository, never()).saveBooking(any());
         verifyNoInteractions(notificationService);
     }
-    
+
+    @Test
+    void successfulBookingShouldApplyDiscountBeforePayment() {
+
+        BookingRequest request = new BookingRequest(
+                "C101",
+                "E201",
+                2,
+                2500,
+                CustomerType.REGULAR,
+                0,
+                false
+        );
+
+        when(eventRepository.isSoldOut("E201")).thenReturn(false);
+        when(paymentGateway.processPayment(4600)).thenReturn("TXN-456");
+
+        BookingResult result = manager.book(request);
+
+        assertTrue(result.isSuccessful());
+        assertEquals("TXN-456", result.getTransactionId());
+
+        verify(paymentGateway).processPayment(4600);
+        verify(eventRepository).saveBooking(request);
+        verify(notificationService).sendConfirmation(request, "TXN-456");
+    }
 }
