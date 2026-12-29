@@ -43,7 +43,7 @@ public class BookingManagerTest {
                 = new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
-        when(paymentGateway.processPayment(5000)).thenReturn("TXN-123");
+        when(paymentGateway.processPayment(4750)).thenReturn("TXN-123");
 
         BookingResult result = manager.book(request);
 
@@ -51,7 +51,7 @@ public class BookingManagerTest {
         assertEquals("TXN-123", result.getTransactionId());
 
         verify(eventRepository).isSoldOut("E201");
-        verify(paymentGateway).processPayment(5000);
+        verify(paymentGateway).processPayment(4750);
         verify(eventRepository).saveBooking(request);
         verify(notificationService).sendConfirmation(request, "TXN-123");
     }
@@ -63,14 +63,14 @@ public class BookingManagerTest {
                 = new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
-        when(paymentGateway.processPayment(5000)).thenReturn("");
+        when(paymentGateway.processPayment(4750)).thenReturn("");
 
         BookingResult result = manager.book(request);
 
         assertFalse(result.isSuccessful());
 
         verify(eventRepository).isSoldOut("E201");
-        verify(paymentGateway).processPayment(5000);
+        verify(paymentGateway).processPayment(4750);
         verify(eventRepository, never()).saveBooking(request);
         verify(notificationService, never())
                 .sendConfirmation(any(), any());
@@ -82,7 +82,7 @@ public class BookingManagerTest {
                 = new BookingRequest("C101", "E201", 2, 2500);
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
-        when(paymentGateway.processPayment(5000)).thenReturn(null);
+        when(paymentGateway.processPayment(4750)).thenReturn(null);
 
         BookingResult result = manager.book(request);
 
@@ -90,7 +90,7 @@ public class BookingManagerTest {
         assertNull(result.getTransactionId());
 
         verify(eventRepository).isSoldOut("E201");
-        verify(paymentGateway).processPayment(5000);
+        verify(paymentGateway).processPayment(4750);
         verify(eventRepository, never()).saveBooking(any());
         verifyNoInteractions(notificationService);
     }
@@ -172,13 +172,13 @@ public class BookingManagerTest {
 
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
 
-        when(paymentGateway.processPayment(5000))
+        when(paymentGateway.processPayment(4750))
                 .thenThrow(new RuntimeException("Payment failed"));
 
         assertThrows(RuntimeException.class, () -> manager.book(request));
 
         verify(eventRepository, times(1)).isSoldOut("E201");
-        verify(paymentGateway, times(1)).processPayment(5000);
+        verify(paymentGateway, times(1)).processPayment(4750);
 
         verify(eventRepository, never()).saveBooking(any());
         verifyNoInteractions(notificationService);

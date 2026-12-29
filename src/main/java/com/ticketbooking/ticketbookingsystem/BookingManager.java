@@ -9,17 +9,23 @@ package com.ticketbooking.ticketbookingsystem;
  * @author User
  */
 public class BookingManager {
-  
+
     private final IPaymentGateway paymentGateway;
     private final INotificationService notificationService;
     private final IEventRepository eventRepository;
+    private final DiscountCalculator discountCalculator;
 
-    public BookingManager(IPaymentGateway paymentGateway, INotificationService notificationService, IEventRepository eventRepository) {
+    public BookingManager(
+            IPaymentGateway paymentGateway,
+            INotificationService notificationService,
+            IEventRepository eventRepository) {
 
         this.paymentGateway = paymentGateway;
         this.notificationService = notificationService;
         this.eventRepository = eventRepository;
-    } 
+        this.discountCalculator = new DiscountCalculator();
+    }
+
     public BookingResult book(BookingRequest request) {
 
         if (request == null || !request.isValid()) {
@@ -30,19 +36,29 @@ public class BookingManager {
             return new BookingResult(false, null);
         }
 
-        int totalAmount = request.calculateTotalAmountInCents();
+        int subtotal = request.calculateTotalAmountInCents();
+
+        int discountPercentage = discountCalculator.calculateDiscount(
+                request.getCustomerType(),
+                request.getTotalOrdersInLastYear(),
+                request.isSubscribedToNewsletter()
+        );
+
+        int discountAmount = subtotal * discountPercentage / 100;
+
+        int finalAmount = subtotal - discountAmount;
 
         String transactionId =
-                paymentGateway.processPayment(totalAmount);
+                paymentGateway.processPayment(finalAmount);
 
         if (transactionId == null || transactionId.isBlank()) {
             return new BookingResult(false, null);
         }
-        
+
         eventRepository.saveBooking(request);
 
         notificationService.sendConfirmation(request, transactionId);
 
         return new BookingResult(true, transactionId);
-        }
+    }
 }
