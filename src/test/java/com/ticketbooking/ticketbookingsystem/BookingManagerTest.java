@@ -204,6 +204,7 @@ public class BookingManagerTest {
 
         assertTrue(result.isSuccessful());
         assertEquals("TXN-456", result.getTransactionId());
+        verify(eventRepository, times(1)).isSoldOut("E201");
 
         verify(paymentGateway).processPayment(4600);
         verify(eventRepository).saveBooking(request);
