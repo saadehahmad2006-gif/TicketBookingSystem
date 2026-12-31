@@ -235,8 +235,13 @@ public class BookingManagerTest {
         when(eventRepository.isSoldOut("E201")).thenReturn(false);
         when(paymentGateway.processPayment(372000000)).thenReturn("TXN-7");
 
-        assertTrue(manager.book(request).isSuccessful());
+        BookingResult result = manager.book(request);
 
+        assertTrue(result.isSuccessful());
+
+        verify(eventRepository).isSoldOut("E201");
         verify(paymentGateway).processPayment(372000000);
+        verify(eventRepository).saveBooking(request);
+        verify(notificationService).sendConfirmation(request, "TXN-7");
     }
 }
