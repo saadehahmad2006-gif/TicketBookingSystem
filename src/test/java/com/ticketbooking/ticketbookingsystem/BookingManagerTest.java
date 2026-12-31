@@ -210,4 +210,18 @@ public class BookingManagerTest {
         verify(eventRepository).saveBooking(request);
         verify(notificationService).sendConfirmation(request, "TXN-456");
     }
+
+    @Test
+    void unrepresentableSubtotalShouldStopBeforePayment() {
+        BookingRequest request = new BookingRequest(
+                "C101", "E201", 2, Integer.MAX_VALUE);
+
+        assertThrows(
+                ArithmeticException.class,
+                () -> manager.book(request)
+        );
+
+        verifyNoInteractions(paymentGateway, notificationService);
+        verify(eventRepository, never()).saveBooking(any());
+    }
 }
