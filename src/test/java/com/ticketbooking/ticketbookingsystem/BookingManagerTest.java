@@ -244,4 +244,17 @@ public class BookingManagerTest {
         verify(eventRepository).saveBooking(request);
         verify(notificationService).sendConfirmation(request, "TXN-7");
     }
+
+    @Test
+    void discountShouldDiscardFractionalCents() {
+        BookingRequest request = new BookingRequest(
+                "C101", "E201", 1, 505,
+                CustomerType.NEW, 0, true);
+
+        when(eventRepository.isSoldOut("E201")).thenReturn(false);
+        when(paymentGateway.processPayment(470)).thenReturn("TXN-8");
+
+        assertTrue(manager.book(request).isSuccessful());
+        verify(paymentGateway).processPayment(470);
+    }
 }
