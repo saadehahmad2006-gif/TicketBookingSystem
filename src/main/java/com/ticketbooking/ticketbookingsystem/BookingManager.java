@@ -54,7 +54,7 @@ public class BookingManager {
                 request.isSubscribedToNewsletter()
         );
 
-        int discountAmount = subtotal * discountPercentage / 100;
+        int discountAmount = (int) ((long) subtotal * discountPercentage / 100);
 
         int finalAmount = subtotal - discountAmount;
 
