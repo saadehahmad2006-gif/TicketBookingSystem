@@ -224,4 +224,19 @@ public class BookingManagerTest {
         verifyNoInteractions(paymentGateway, notificationService);
         verify(eventRepository, never()).saveBooking(any());
     }
+
+    @Test
+    void largeSubtotalShouldCalculateDiscountWithoutOverflow() {
+        BookingRequest request = new BookingRequest(
+                "C101", "E201", 1, 400000000,
+                CustomerType.NEW, 0, true
+        );
+
+        when(eventRepository.isSoldOut("E201")).thenReturn(false);
+        when(paymentGateway.processPayment(372000000)).thenReturn("TXN-7");
+
+        assertTrue(manager.book(request).isSuccessful());
+
+        verify(paymentGateway).processPayment(372000000);
+    }
 }
