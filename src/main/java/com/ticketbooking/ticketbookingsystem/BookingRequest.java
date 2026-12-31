@@ -79,6 +79,6 @@ public class BookingRequest {
     }
 
     public int calculateTotalAmountInCents() {
-        return ticketQuantity * pricePerTicketInCents;
+        return Math.multiplyExact(ticketQuantity, pricePerTicketInCents);
     }
 }
